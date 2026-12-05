@@ -26,3 +26,4 @@ if successUI and successLogic then
 else
     warn("Erro ao carregar os módulos. Verifique se os arquivos ui.lua e logic.lua existem no GitHub.")
 end
+--atualização 1
