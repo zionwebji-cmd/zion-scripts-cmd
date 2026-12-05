@@ -203,3 +203,92 @@ end
 -- INICIA NA PRIMEIRA ABA
 SwitchTab(TabCombat, PageCombat)
 print("Parte 1 (Visual Alienware) Carregada.")
+-- ============================================================
+-- TELA DE CARREGAMENTO (LOADING SCREEN)
+-- ============================================================
+
+-- Oculta o menu principal para ele só aparecer depois da animação
+Main.Visible = false
+
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.Name = "ZionLoading"
+LoadingGui.ResetOnSpawn = false
+LoadingGui.Parent = CoreGui
+
+-- Fundo escuro que cobre a tela toda
+local LoadingBG = Instance.new("Frame")
+LoadingBG.Size = UDim2.new(1, 0, 1, 0)
+LoadingBG.BackgroundColor3 = Theme.Background
+LoadingBG.BorderSizePixel = 0
+LoadingBG.Parent = LoadingGui
+
+-- Texto "ZION SCRIPTS"
+local LoadText = Instance.new("TextLabel")
+LoadText.Size = UDim2.new(0, 300, 0, 50)
+LoadText.Position = UDim2.new(0.5, -150, 0.5, -50)
+LoadText.BackgroundTransparency = 1
+LoadText.Text = ""
+LoadText.TextColor3 = Theme.White
+LoadText.Font = Enum.Font.GothamBlack
+LoadText.TextSize = 30
+LoadText.Parent = LoadingBG
+
+-- Barra de Progresso (Fundo)
+local BarBG = Instance.new("Frame")
+BarBG.Size = UDim2.new(0, 300, 0, 6)
+BarBG.Position = UDim2.new(0.5, -150, 0.5, 20)
+BarBG.BackgroundColor3 = Theme.Surface
+BarBG.Parent = LoadingBG
+Instance.new("UICorner", BarBG).CornerRadius = UDim.new(1, 0)
+
+-- Barra de Progresso (Preenchimento)
+local BarFill = Instance.new("Frame")
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Theme.White
+BarFill.Parent = BarBG
+Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
+
+-- Texto da Porcentagem
+local PercentText = Instance.new("TextLabel")
+PercentText.Size = UDim2.new(0, 300, 0, 20)
+PercentText.Position = UDim2.new(0.5, -150, 0.5, 30)
+PercentText.BackgroundTransparency = 1
+PercentText.Text = "0%"
+PercentText.TextColor3 = Theme.TextDim
+PercentText.Font = Enum.Font.Gotham
+PercentText.TextSize = 12
+PercentText.Parent = LoadingBG
+
+-- Animação do Carregamento
+task.spawn(function()
+    -- Efeito de digitar o nome
+    local str = "ZION SCRIPTS"
+    for i = 1, #str do
+        LoadText.Text = string.sub(str, 1, i)
+        task.wait(0.05)
+    end
+    task.wait(0.3)
+
+    -- Animação da barra e porcentagem
+    for i = 1, 100 do
+        BarFill.Size = UDim2.new(i / 100, 0, 1, 0)
+        PercentText.Text = i .. "%"
+        task.wait(math.random(1, 3) / 100) -- Velocidade aleatória para parecer real
+    end
+
+    task.wait(0.5)
+    
+    -- Efeito de desaparecer suavemente
+    local fadeInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    TweenService:Create(LoadingBG, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(LoadText, fadeInfo, {TextTransparency = 1}):Play()
+    TweenService:Create(BarBG, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(BarFill, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(PercentText, fadeInfo, {TextTransparency = 1}):Play()
+    
+    task.wait(0.6)
+    
+    -- Mostra o menu principal e destrói a tela de carregamento
+    Main.Visible = true
+    LoadingGui:Destroy()
+end)
