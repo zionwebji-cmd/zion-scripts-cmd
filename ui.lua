@@ -7,9 +7,13 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = game:GetService("Players").LocalPlayer
 
 local Theme = {
-    Background = Color3.fromRGB(18, 18, 20), Sidebar = Color3.fromRGB(24, 24, 27),
-    Element = Color3.fromRGB(32, 32, 36), Accent = Color3.fromRGB(220, 70, 40),
-    Text = Color3.fromRGB(230, 230, 235), TextDim = Color3.fromRGB(150, 150, 160), White = Color3.fromRGB(255, 255, 255)
+    Background = Color3.fromRGB(18, 18, 20), 
+    Sidebar = Color3.fromRGB(24, 24, 27),
+    Element = Color3.fromRGB(32, 32, 36), 
+    Accent = Color3.fromRGB(220, 70, 40), -- Laranja
+    Text = Color3.fromRGB(230, 230, 235), 
+    TextDim = Color3.fromRGB(150, 150, 160), 
+    White = Color3.fromRGB(255, 255, 255)
 }
 
 function UIModule.CreateUI(Logic)
@@ -27,10 +31,9 @@ function UIModule.CreateUI(Logic)
 
     -- Botão Fechar
     local CloseBtn = Instance.new("TextButton", Main)
-    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-    CloseBtn.Position = UDim2.new(1, -40, 0, 10)
-    CloseBtn.BackgroundColor3 = Theme.Element
-    CloseBtn.Text = "✕"; CloseBtn.TextColor3 = Theme.White
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30); CloseBtn.Position = UDim2.new(1, -40, 0, 10)
+    CloseBtn.BackgroundColor3 = Theme.Element; CloseBtn.Text = "✕"; CloseBtn.TextColor3 = Theme.White
+    Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
     CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
     -- Menu Lateral
@@ -56,7 +59,7 @@ function UIModule.CreateUI(Logic)
         local layout = Instance.new("UIListLayout", page); layout.Padding = UDim.new(0, 8)
 
         btn.MouseButton1Click:Connect(function()
-            if ActiveTab then ActiveTab.btn.BackgroundColor3 = Theme.Sidebar; ActiveTab.page.Visible = false end
+            if ActiveTab then ActiveTab.btn.BackgroundColor3 = Theme.Sidebar; ActiveTab.btn.TextColor3 = Theme.TextDim; ActiveTab.page.Visible = false end
             btn.BackgroundColor3 = Theme.Element; btn.TextColor3 = Theme.White; page.Visible = true
             ActiveTab = {btn = btn, page = page}
         end)
@@ -64,35 +67,66 @@ function UIModule.CreateUI(Logic)
         return page
     end
 
-    local PageCombat = CreateTab("Combate", 50)
-    local PageESP = CreateTab("Visualizar", 90)
+    local PageCombat = CreateTab("⚔ Combate", 50)
+    local PageESP = CreateTab("👁 Visualizar", 90)
+    local PageMM2 = CreateTab("💣 MM2", 130)
 
-    -- Componente Toggle
-    local function CreateToggle(parent, title, default, callback)
+    -- Componente Toggle Melhorado
+    local function CreateToggle(parent, title, desc, default, callback)
         local bg = Instance.new("Frame", parent); bg.Size = UDim2.new(1, -10, 0, 55); bg.BackgroundColor3 = Theme.Element
         Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 6)
         
         local titleLbl = Instance.new("TextLabel", bg); titleLbl.Size = UDim2.new(1, -60, 0, 20); titleLbl.Position = UDim2.new(0, 15, 0, 8)
-        titleLbl.BackgroundTransparency = 1; titleLbl.Text = title; titleLbl.TextColor3 = Theme.White; titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.BackgroundTransparency = 1; titleLbl.Text = title; titleLbl.TextColor3 = Theme.White; titleLbl.TextXAlignment = Enum.TextXAlignment.Left; titleLbl.Font = Enum.Font.GothamBold
+
+        local descLbl = Instance.new("TextLabel", bg); descLbl.Size = UDim2.new(1, -60, 0, 14); descLbl.Position = UDim2.new(0, 15, 0, 28)
+        descLbl.BackgroundTransparency = 1; descLbl.Text = desc; descLbl.TextColor3 = Theme.TextDim; descLbl.TextXAlignment = Enum.TextXAlignment.Left; descLbl.Font = Enum.Font.Gotham; descLbl.TextSize = 11
 
         local toggleBg = Instance.new("Frame", bg); toggleBg.Size = UDim2.new(0, 40, 0, 20); toggleBg.Position = UDim2.new(1, -55, 0.5, -10)
         toggleBg.BackgroundColor3 = default and Theme.Accent or Theme.Sidebar
         Instance.new("UICorner", toggleBg).CornerRadius = UDim.new(1, 0)
         
+        local knob = Instance.new("Frame", toggleBg); knob.Size = UDim2.new(0, 16, 0, 16)
+        knob.Position = default and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+        knob.BackgroundColor3 = Theme.White; Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+        
         local btn = Instance.new("TextButton", bg); btn.Size = UDim2.new(1, 0, 1, 0); btn.BackgroundTransparency = 1; btn.Text = ""
+        
         local state = default
         btn.MouseButton1Click:Connect(function()
             state = not state
-            toggleBg.BackgroundColor3 = state and Theme.Accent or Theme.Sidebar
-            callback(state) -- Chama a função que está no Cérebro!
+            TweenService:Create(toggleBg, TweenInfo.new(0.2), {BackgroundColor3 = state and Theme.Accent or Theme.Sidebar}):Play()
+            TweenService:Create(knob, TweenInfo.new(0.2), {Position = state and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)}):Play()
+            callback(state)
         end)
     end
 
+    -- Componente Botão de Ação
+    local function CreateButton(parent, title, desc, callback)
+        local bg = Instance.new("Frame", parent); bg.Size = UDim2.new(1, -10, 0, 55); bg.BackgroundColor3 = Theme.Element
+        Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 6)
+        
+        local titleLbl = Instance.new("TextLabel", bg); titleLbl.Size = UDim2.new(1, -20, 0, 20); titleLbl.Position = UDim2.new(0, 15, 0, 8)
+        titleLbl.BackgroundTransparency = 1; titleLbl.Text = title; titleLbl.TextColor3 = Theme.White; titleLbl.TextXAlignment = Enum.TextXAlignment.Left; titleLbl.Font = Enum.Font.GothamBold
+
+        local descLbl = Instance.new("TextLabel", bg); descLbl.Size = UDim2.new(1, -20, 0, 14); descLbl.Position = UDim2.new(0, 15, 0, 28)
+        descLbl.BackgroundTransparency = 1; descLbl.Text = desc; descLbl.TextColor3 = Theme.TextDim; descLbl.TextXAlignment = Enum.TextXAlignment.Left; descLbl.Font = Enum.Font.Gotham; descLbl.TextSize = 11
+
+        local btn = Instance.new("TextButton", bg); btn.Size = UDim2.new(1, 0, 1, 0); btn.BackgroundTransparency = 1; btn.Text = ""
+        btn.MouseButton1Click:Connect(callback)
+    end
+
     -- Conectando a Interface com o Cérebro (Logic)
-    CreateToggle(PageCombat, "Aimbot", false, function(v) Logic.ToggleAimbot(v) end)
-    CreateToggle(PageESP, "ESP de Jogadores", false, function(v) Logic.ToggleESP(v) end)
+    CreateToggle(PageCombat, "Aimbot", "Mira automática no inimigo mais próximo.", false, function(v) Logic.ToggleAimbot(v) end)
+    CreateButton(PageCombat, "Atirar no Xerife", "Puxa a mira e atira no xerife.", function() Logic.AtirarXerife() end)
+    
+    CreateToggle(PageESP, "ESP de Jogadores", "Mostra caixa e nome de todos.", false, function(v) Logic.ToggleESP(v) end)
+    
+    CreateToggle(PageMM2, "Fake Bomb", "Pulo alto se estiver com a bomba.", false, function(v) Logic.ToggleFakeBomb(v) end)
+    CreateToggle(PageMM2, "Auto Grab Gun", "Pega a arma caída no chão.", false, function(v) Logic.ToggleAutoGrab(v) end)
     
     TabButtons[1].BackgroundColor3 = Theme.Element
+    TabButtons[1].TextColor3 = Theme.White
     Pages[1].Visible = true
 end
 
