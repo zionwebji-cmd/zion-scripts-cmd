@@ -1,5 +1,5 @@
 -- ============================================================
--- ZION SCRIPTS - VISUAL ALIENWARE + LÓGICA FUNCIONAL (PARTE 1)
+-- ZION SCRIPTS - VISUAL + ANIMAÇÃO DE CARREGAMENTO
 -- ============================================================
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -7,11 +7,10 @@ local TweenService = game:GetService("TweenService")
 local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 
--- Cores do Alienware (Cinza Escuro, Preto e Branco)
 local Theme = {
     Background = Color3.fromRGB(15, 15, 18),
     Surface = Color3.fromRGB(25, 25, 30),
-    Accent = Color3.fromRGB(200, 200, 210), -- Branco/Cinza claro
+    Accent = Color3.fromRGB(200, 200, 210),
     Text = Color3.fromRGB(220, 220, 230),
     TextDim = Color3.fromRGB(130, 130, 140),
     White = Color3.fromRGB(255, 255, 255)
@@ -28,16 +27,91 @@ ScreenGui.Name = "ZionScripts"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
--- JANELA PRINCIPAL
+-- ==========================================
+-- 1. TELA DE CARREGAMENTO (PRIMEIRO)
+-- ==========================================
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.Name = "ZionLoading"
+LoadingGui.ResetOnSpawn = false
+LoadingGui.Parent = CoreGui
+
+local LoadingBG = Instance.new("Frame")
+LoadingBG.Size = UDim2.new(1, 0, 1, 0)
+LoadingBG.BackgroundColor3 = Theme.Background
+LoadingBG.BorderSizePixel = 0
+LoadingBG.Parent = LoadingGui
+
+local LoadText = Instance.new("TextLabel")
+LoadText.Size = UDim2.new(0, 300, 0, 50)
+LoadText.Position = UDim2.new(0.5, -150, 0.5, -50)
+LoadText.BackgroundTransparency = 1
+LoadText.Text = ""
+LoadText.TextColor3 = Theme.White
+LoadText.Font = Enum.Font.GothamBlack
+LoadText.TextSize = 30
+LoadText.Parent = LoadingBG
+
+local BarBG = Instance.new("Frame")
+BarBG.Size = UDim2.new(0, 300, 0, 6)
+BarBG.Position = UDim2.new(0.5, -150, 0.5, 20)
+BarBG.BackgroundColor3 = Theme.Surface
+BarBG.Parent = LoadingBG
+Instance.new("UICorner", BarBG).CornerRadius = UDim.new(1, 0)
+
+local BarFill = Instance.new("Frame")
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Theme.White
+BarFill.Parent = BarBG
+Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
+
+local PercentText = Instance.new("TextLabel")
+PercentText.Size = UDim2.new(0, 300, 0, 20)
+PercentText.Position = UDim2.new(0.5, -150, 0.5, 30)
+PercentText.BackgroundTransparency = 1
+PercentText.Text = "0%"
+PercentText.TextColor3 = Theme.TextDim
+PercentText.Font = Enum.Font.Gotham
+PercentText.TextSize = 12
+PercentText.Parent = LoadingBG
+
+-- Rodando a animação (o script espera ela terminar)
+task.spawn(function()
+    local str = "ZION SCRIPTS"
+    for i = 1, #str do
+        LoadText.Text = string.sub(str, 1, i)
+        task.wait(0.05)
+    end
+    task.wait(0.2)
+
+    for i = 1, 100 do
+        BarFill.Size = UDim2.new(i / 100, 0, 1, 0)
+        PercentText.Text = i .. "%"
+        task.wait(0.02) 
+    end
+
+    task.wait(0.4)
+    local fadeInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    TweenService:Create(LoadingBG, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(LoadText, fadeInfo, {TextTransparency = 1}):Play()
+    TweenService:Create(BarBG, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(BarFill, fadeInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(PercentText, fadeInfo, {TextTransparency = 1}):Play()
+    task.wait(0.6)
+    LoadingGui:Destroy()
+end)
+
+-- ==========================================
+-- 2. INTERFACE PRINCIPAL (FICA OCULTA ATÉ A ANIMAÇÃO ACABAR)
+-- ==========================================
 local Main = Instance.new("Frame")
 Main.Size = UDim2.new(0, 600, 0, 420)
 Main.Position = UDim2.new(0.5, -300, 0.5, -210)
 Main.BackgroundColor3 = Theme.Background
 Main.BorderSizePixel = 0
+Main.Visible = false -- Só aparece no final
 Main.Parent = ScreenGui
 Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
 
--- BARRA SUPERIOR E ABAS (Estilo Alienware)
 local TopBar = Instance.new("Frame")
 TopBar.Size = UDim2.new(1, -20, 0, 40)
 TopBar.Position = UDim2.new(0, 10, 0, 10)
@@ -45,7 +119,6 @@ TopBar.BackgroundColor3 = Theme.Surface
 TopBar.Parent = Main
 Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 6)
 
--- Título no Topo
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(0, 150, 1, 0)
 Title.Position = UDim2.new(0, 10, 0, 0)
@@ -57,7 +130,6 @@ Title.TextSize = 14
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TopBar
 
--- Criador das Abas no Topo
 local Pages = {}
 local TabButtons = {}
 local function CreateTab(name, xOffset)
@@ -93,7 +165,6 @@ local TabESP, PageESP = CreateTab("ESP", 255)
 local TabMM2, PageMM2 = CreateTab("MM2 / TROLL", 340)
 local TabConfig, PageConfig = CreateTab("CONFIGS", 455)
 
--- Lógica para trocar de aba
 local function SwitchTab(activeBtn, activePage)
     for _, btn in pairs(TabButtons) do
         btn.BackgroundColor3 = Theme.Background
@@ -117,7 +188,7 @@ TabESP.MouseButton1Click:Connect(function() SwitchTab(TabESP, PageESP) end)
 TabMM2.MouseButton1Click:Connect(function() SwitchTab(TabMM2, PageMM2) end)
 TabConfig.MouseButton1Click:Connect(function() SwitchTab(TabConfig, PageConfig) end)
 
--- Sistema de Arrastar (Pelo TopBar)
+-- Sistema de Arrastar
 local dragging, dragStart, startPos
 TopBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -134,9 +205,7 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- ==========================================
--- BOTÕES SOFISTICADOS (ESTILO ONYX, CORES ALIENWARE)
--- ==========================================
+-- Componente de Toggle
 function CreateToggle(parent, titleText, descText, defaultState, callback)
     local bg = Instance.new("Frame")
     bg.Size = UDim2.new(1, 0, 0, 45)
@@ -200,95 +269,9 @@ function CreateToggle(parent, titleText, descText, defaultState, callback)
     end)
 end
 
--- INICIA NA PRIMEIRA ABA
-SwitchTab(TabCombat, PageCombat)
-print("Parte 1 (Visual Alienware) Carregada.")
--- ============================================================
--- TELA DE CARREGAMENTO (LOADING SCREEN)
--- ============================================================
-
--- Oculta o menu principal para ele só aparecer depois da animação
-Main.Visible = false
-
-local LoadingGui = Instance.new("ScreenGui")
-LoadingGui.Name = "ZionLoading"
-LoadingGui.ResetOnSpawn = false
-LoadingGui.Parent = CoreGui
-
--- Fundo escuro que cobre a tela toda
-local LoadingBG = Instance.new("Frame")
-LoadingBG.Size = UDim2.new(1, 0, 1, 0)
-LoadingBG.BackgroundColor3 = Theme.Background
-LoadingBG.BorderSizePixel = 0
-LoadingBG.Parent = LoadingGui
-
--- Texto "ZION SCRIPTS"
-local LoadText = Instance.new("TextLabel")
-LoadText.Size = UDim2.new(0, 300, 0, 50)
-LoadText.Position = UDim2.new(0.5, -150, 0.5, -50)
-LoadText.BackgroundTransparency = 1
-LoadText.Text = ""
-LoadText.TextColor3 = Theme.White
-LoadText.Font = Enum.Font.GothamBlack
-LoadText.TextSize = 30
-LoadText.Parent = LoadingBG
-
--- Barra de Progresso (Fundo)
-local BarBG = Instance.new("Frame")
-BarBG.Size = UDim2.new(0, 300, 0, 6)
-BarBG.Position = UDim2.new(0.5, -150, 0.5, 20)
-BarBG.BackgroundColor3 = Theme.Surface
-BarBG.Parent = LoadingBG
-Instance.new("UICorner", BarBG).CornerRadius = UDim.new(1, 0)
-
--- Barra de Progresso (Preenchimento)
-local BarFill = Instance.new("Frame")
-BarFill.Size = UDim2.new(0, 0, 1, 0)
-BarFill.BackgroundColor3 = Theme.White
-BarFill.Parent = BarBG
-Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
-
--- Texto da Porcentagem
-local PercentText = Instance.new("TextLabel")
-PercentText.Size = UDim2.new(0, 300, 0, 20)
-PercentText.Position = UDim2.new(0.5, -150, 0.5, 30)
-PercentText.BackgroundTransparency = 1
-PercentText.Text = "0%"
-PercentText.TextColor3 = Theme.TextDim
-PercentText.Font = Enum.Font.Gotham
-PercentText.TextSize = 12
-PercentText.Parent = LoadingBG
-
--- Animação do Carregamento
+-- Faz o menu principal aparecer só no final da animação de loading
 task.spawn(function()
-    -- Efeito de digitar o nome
-    local str = "ZION SCRIPTS"
-    for i = 1, #str do
-        LoadText.Text = string.sub(str, 1, i)
-        task.wait(0.05)
-    end
-    task.wait(0.3)
-
-    -- Animação da barra e porcentagem
-    for i = 1, 100 do
-        BarFill.Size = UDim2.new(i / 100, 0, 1, 0)
-        PercentText.Text = i .. "%"
-        task.wait(math.random(1, 3) / 100) -- Velocidade aleatória para parecer real
-    end
-
-    task.wait(0.5)
-    
-    -- Efeito de desaparecer suavemente
-    local fadeInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    TweenService:Create(LoadingBG, fadeInfo, {BackgroundTransparency = 1}):Play()
-    TweenService:Create(LoadText, fadeInfo, {TextTransparency = 1}):Play()
-    TweenService:Create(BarBG, fadeInfo, {BackgroundTransparency = 1}):Play()
-    TweenService:Create(BarFill, fadeInfo, {BackgroundTransparency = 1}):Play()
-    TweenService:Create(PercentText, fadeInfo, {TextTransparency = 1}):Play()
-    
-    task.wait(0.6)
-    
-    -- Mostra o menu principal e destrói a tela de carregamento
+    task.wait(3.5) -- Tempo exato da animação
     Main.Visible = true
-    LoadingGui:Destroy()
+    SwitchTab(TabCombat, PageCombat)
 end)
