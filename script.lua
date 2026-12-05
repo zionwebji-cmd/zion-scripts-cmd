@@ -1,5 +1,5 @@
 -- ============================================================
--- ZION SCRIPTS - PASSO 1 (APENAS VISUAL ONYX + BOTÕES)
+-- ZION SCRIPTS - VISUAL ONYX (SEM LOADING / NA HORA)
 -- ============================================================
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -25,14 +25,13 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
 -- ==========================================
--- JANELA PRINCIPAL E BOTÕES DE CONTROLE
+-- JANELA PRINCIPAL (APARECE NA HORA)
 -- ==========================================
 local Main = Instance.new("Frame")
 Main.Size = UDim2.new(0, 640, 0, 440)
 Main.Position = UDim2.new(0.5, -320, 0.5, -220)
 Main.BackgroundColor3 = Theme.Background
 Main.BorderSizePixel = 0
-Main.Visible = false -- Fica oculto até a animação acabar
 Main.Parent = ScreenGui
 Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 6)
 Instance.new("UIStroke", Main).Color = Color3.fromRGB(50, 50, 55)
@@ -47,8 +46,6 @@ CloseBtn.TextColor3 = Theme.White
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 14
 Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
-CloseBtn.MouseEnter:Connect(function() TweenService:Create(CloseBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Accent}):Play() end)
-CloseBtn.MouseLeave:Connect(function() TweenService:Create(CloseBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Element}):Play() end)
 CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
 -- Botão Minimizar
@@ -61,8 +58,6 @@ MinBtn.TextColor3 = Theme.White
 MinBtn.Font = Enum.Font.GothamBold
 MinBtn.TextSize = 14
 Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 4)
-MinBtn.MouseEnter:Connect(function() TweenService:Create(MinBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementHover}):Play() end)
-MinBtn.MouseLeave:Connect(function() TweenService:Create(MinBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Element}):Play() end)
 
 local isMinimized = false
 MinBtn.MouseButton1Click:Connect(function()
@@ -81,7 +76,7 @@ MinBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ==========================================
--- MENU LATERAL (SIDEBAR)
+-- MENU LATERAL E ARRASTAR
 -- ==========================================
 local Sidebar = Instance.new("Frame", Main)
 Sidebar.Size = UDim2.new(0, 170, 1, -20)
@@ -99,7 +94,6 @@ Title.Font = Enum.Font.GothamBlack
 Title.TextSize = 16
 Title.TextXAlignment = Enum.TextXAlignment.Left
 
--- Sistema de Arrastar
 local dragging, dragStart, startPos
 Sidebar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -115,7 +109,7 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 
 -- ==========================================
--- ÁREA DE CONTEÚDO
+-- ÁREA DE CONTEÚDO E ABAS
 -- ==========================================
 local Content = Instance.new("Frame", Main)
 Content.Size = UDim2.new(1, -190, 1, -20)
@@ -132,9 +126,6 @@ local function CreateTab(name, icon, yPos)
     btn.TextColor3 = Theme.TextDim
     btn.Font = Enum.Font.GothamBold; btn.TextSize = 12; btn.TextXAlignment = Enum.TextXAlignment.Left
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-    
-    btn.MouseEnter:Connect(function() if ActiveTab ~= btn then TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Element}):Play() end end)
-    btn.MouseLeave:Connect(function() if ActiveTab ~= btn then TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Sidebar}):Play() end end)
 
     local page = Instance.new("ScrollingFrame", Content)
     page.Size = UDim2.new(1, 0, 1, 0)
@@ -156,10 +147,9 @@ end
 local TabCombat, PageCombat = CreateTab("Combate", "⚔", 90)
 local TabESP, PageESP = CreateTab("Visualizar", "👁", 130)
 local TabMM2, PageMM2 = CreateTab("MM2 / Troll", "💣", 170)
-local TabConfig, PageConfig = CreateTab("Configs", "⚙", 210)
 
 -- ==========================================
--- COMPONENTES DE BOTÕES (ONYX)
+-- BOTÕES DE EXEMPLO (VISUAL)
 -- ==========================================
 local function CreateToggle(parent, titleText, descText, defaultState, callback)
     local bg = Instance.new("Frame", parent)
@@ -224,73 +214,13 @@ local function CreateActionButton(parent, titleText, descText, callback)
     local btn = Instance.new("TextButton", bg)
     btn.Size = UDim2.new(1, 0, 1, 0); btn.BackgroundTransparency = 1; btn.Text = ""
 
-    btn.MouseEnter:Connect(function() TweenService:Create(bg, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementHover}):Play() end)
-    btn.MouseLeave:Connect(function() TweenService:Create(bg, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Element}):Play() end)
     btn.MouseButton1Click:Connect(callback)
 end
 
--- ==========================================
--- PREENCHENDO COM EXEMPLOS VISUAIS
--- ==========================================
-CreateToggle(PageCombat, "Aimbot", "Ativa a mira automática no inimigo.", false, function(v) print("Aimbot visual:", v) end)
-CreateToggle(PageCombat, "Silent Aim", "Faz o tiro acertar mesmo sem mirar.", false, function(v) print("Silent Aim visual:", v) end)
-CreateActionButton(PageCombat, "Forçar Tiro", "Puxa a mira e atira no alvo atual.", function() print("Botão Forçar Tiro clicado!") end)
-
-CreateToggle(PageESP, "ESP de Jogadores", "Mostra as caixas ao redor dos jogadores.", false, function(v) print("ESP visual:", v) end)
-
-CreateToggle(PageMM2, "Fake Bomb", "Pula se estiver com a bomba.", false, function(v) print("Fake Bomb visual:", v) end)
+CreateToggle(PageCombat, "Aimbot", "Ativa a mira automática no inimigo.", false, function(v) print("Aimbot:", v) end)
+CreateToggle(PageESP, "ESP de Jogadores", "Mostra as caixas ao redor dos jogadores.", false, function(v) print("ESP:", v) end)
+CreateActionButton(PageMM2, "Fake Bomb", "Pula se estiver com a bomba.", function() print("Fake Bomb Clicado!") end)
 
 -- Inicia na primeira aba
 TabCombat.MouseButton1Click:Fire()
-
--- ==========================================
--- ANIMAÇÃO DE CARREGAMENTO
--- ==========================================
-local LoadingGui = Instance.new("ScreenGui")
-LoadingGui.Name = "ZionLoading"
-LoadingGui.ResetOnSpawn = false
-LoadingGui.Parent = CoreGui
-
-local LoadingBG = Instance.new("Frame", LoadingGui)
-LoadingBG.Size = UDim2.new(1, 0, 1, 0)
-LoadingBG.BackgroundColor3 = Theme.Background
-
-local LoadText = Instance.new("TextLabel", LoadingBG)
-LoadText.Size = UDim2.new(0, 300, 0, 50)
-LoadText.Position = UDim2.new(0.5, -150, 0.5, -40)
-LoadText.BackgroundTransparency = 1
-LoadText.Text = "ZION SCRIPTS"
-LoadText.TextColor3 = Theme.White
-LoadText.Font = Enum.Font.GothamBlack
-LoadText.TextSize = 25
-LoadText.TextTransparency = 1
-
-local BarBG = Instance.new("Frame", LoadingBG)
-BarBG.Size = UDim2.new(0, 200, 0, 4)
-BarBG.Position = UDim2.new(0.5, -100, 0.5, 20)
-BarBG.BackgroundColor3 = Theme.Sidebar
-Instance.new("UICorner", BarBG).CornerRadius = UDim.new(1, 0)
-
-local BarFill = Instance.new("Frame", BarBG)
-BarFill.Size = UDim2.new(0, 0, 1, 0)
-BarFill.BackgroundColor3 = Theme.Accent
-Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
-
-task.spawn(function()
-    TweenService:Create(LoadText, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
-    task.wait(0.5)
-    for i = 1, 100 do
-        BarFill.Size = UDim2.new(i / 100, 0, 1, 0)
-        task.wait(0.02)
-    end
-    task.wait(0.3)
-    TweenService:Create(LoadingBG, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
-    TweenService:Create(LoadText, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
-    TweenService:Create(BarBG, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
-    TweenService:Create(BarFill, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
-    task.wait(0.5)
-    LoadingGui:Destroy()
-    Main.Visible = true
-end)
-
-print("Passo 1 (Apenas Visual + Botões) Carregado com sucesso!")
+print("Zion Scripts (Visual) Carregado!")
